@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f35">
+  <title>Bakpao Ops Agent | bAIwor Kitchen</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="Bakpao Ops Agent home">
+        <span class="brand-mark" aria-hidden="true">包</span>
+        <span><strong>Bakpao Ops</strong><small>bAIwor Kitchen · Banyumas</small></span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#order-desk">Order desk</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#kitchen">Live kitchen</a>
+        <a href="#advisor">Ops Advisor</a>
+      </nav>
+      <div class="connection-pill" id="connection-pill" data-state="checking">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="connection-label">Checking Step 5…</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">StepUp Hackathon 2026 · Team bAIwor</p>
+        <h1 id="page-title" tabindex="-1">Turn messy chats into kitchen-ready decisions.</h1>
+        <p class="hero-copy">Compare a deterministic parser with live Step 5 reasoning, then confirm safe orders into a shared kitchen state.</p>
+      </div>
+      <div class="hero-note">
+        <span class="hero-note-label">Kitchen constraints</span>
+        <strong>20 slots <span>/ batch</span></strong>
+        <strong>25 minutes <span>/ batch</span></strong>
+      </div>
+    </section>
+
+    <div id="error-banner" class="banner banner-error" role="alert" hidden>
+      <div><strong>Request failed</strong><p id="error-message"></p></div>
+      <button type="button" class="icon-button" id="dismiss-error" aria-label="Dismiss error">×</button>
+    </div>
+    <div id="success-banner" class="banner banner-success" role="status" aria-live="polite" hidden></div>
+
+    <section id="order-desk" class="panel order-panel" aria-labelledby="order-heading">
+      <div class="panel-heading">
+        <div><p class="section-kicker">01 · Intake</p><h2 id="order-heading">Order desk</h2></div>
+        <span class="subtle-label">Server-side credentials only</span>
+      </div>
+      <form id="order-form" action="/api/process-order" method="post" aria-labelledby="order-heading" novalidate>
+        <label for="order-message">Customer chat <span class="required" aria-hidden="true">*</span></label>
+        <p id="order-help" class="field-help">Paste a natural-language order. Presets below load the built-in verification cases.</p>
+        <textarea id="order-message" name="message" rows="5" maxlength="4000" required aria-describedby="order-help order-error"></textarea>
+        <p id="order-error" class="field-error" role="alert" hidden></p>
+        <div class="preset-row" aria-label="Verification case presets">
+          <button type="button" class="chip" data-preset="case1">Case 1 · Conditional swap</button>
+          <button type="button" class="chip" data-preset="case2">Case 2 · Bulk stress</button>
+          <button type="button" class="chip" data-preset="impossible">Case 3 · Impossible</button>
+          <button type="button" class="chip" data-preset="empty">Case 3 · Empty</button>
+        </div>
+        <div class="form-actions">
+          <label class="switch-control" for="simulate-error">
+            <input id="simulate-error" name="simulateError" type="checkbox" switch>
+            <span>Simulate API error</span>
+          </label>
+          <button type="submit" class="button button-primary" id="process-button">
+            <span id="process-button-label">Process with Step 5</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="comparison" class="section" aria-labelledby="comparison-heading">
+      <div class="section-heading">
+        <div><p class="section-kicker">02 · Decision engine</p><h2 id="comparison-heading">Without vs. with Step 5</h2></div>
+        <p class="section-description">Same live inventory. Two very different levels of operational judgment.</p>
+      </div>
+      <div class="comparison-grid">
+        <article class="panel result-panel baseline-panel" aria-labelledby="baseline-heading">
+          <header class="result-header">
+            <div><span class="engine-label">Deterministic</span><h3 id="baseline-heading">Without Step 5</h3></div>
+            <span class="engine-badge">Regex baseline</span>
+          </header>
+          <div id="baseline-empty" class="empty-state"><span aria-hidden="true">⌁</span><p>Process an order to see the naive parser result.</p></div>
+          <div id="baseline-result" hidden></div>
+        </article>
+
+        <article class="panel result-panel ai-panel" aria-labelledby="ai-heading">
+          <header class="result-header">
+            <div><span class="engine-label">Reasoning</span><h3 id="ai-heading">With Step 5</h3></div>
+            <span id="decision-badge" class="engine-badge decision-badge">Awaiting order</span>
+          </header>
+          <div id="ai-empty" class="empty-state"><span aria-hidden="true">✦</span><p>Step 5 will check stock, substitutions, budget, and steamer capacity.</p></div>
+          <div id="ai-result" hidden></div>
+          <div id="ai-actions" class="result-actions" hidden>
+            <button type="button" class="button button-primary" id="confirm-button">Confirm &amp; apply to kitchen</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="kitchen" class="section" aria-labelledby="kitchen-heading">
+      <div class="section-heading">
+        <div><p class="section-kicker">03 · Live operations</p><h2 id="kitchen-heading">Kitchen state</h2></div>
+        <button type="button" class="button button-secondary" id="reset-button">Reset kitchen state</button>
+      </div>
+      <div class="stats-grid" id="stats-grid" aria-label="Kitchen totals"></div>
+      <div class="kitchen-grid">
+        <article class="panel" aria-labelledby="inventory-heading">
+          <header class="panel-heading compact"><div><h3 id="inventory-heading">Inventory</h3></div><span class="subtle-label">Live stock</span></header>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="inventory-heading">
+            <table>
+              <caption class="visually-hidden">Current bakpao inventory by flavor and size</caption>
+              <thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col">Status</th></tr></thead>
+              <tbody id="inventory-body"></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="panel" aria-labelledby="queue-heading">
+          <header class="panel-heading compact"><div><h3 id="queue-heading">Ticket &amp; steamer queue</h3></div><span id="queue-count" class="count-badge">0 tickets</span></header>
+          <div id="ticket-queue" class="ticket-queue"><p class="muted">No confirmed tickets yet.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="advisor" class="section panel advisor-panel" aria-labelledby="advisor-heading">
+      <div class="panel-heading">
+        <div><p class="section-kicker">04 · Second Step 5 call</p><h2 id="advisor-heading">Ops Advisor</h2></div>
+        <button type="button" class="button button-secondary" id="advisor-button">Generate ops advice</button>
+      </div>
+      <p class="section-description">Analyzes the updated queue, low-stock SKUs, and daily margin for batching, restocking, and one profitable upsell.</p>
+      <div id="advisor-empty" class="empty-state inline"><span aria-hidden="true">◌</span><p>Run the advisor after confirming a ticket, or ask for initial restock guidance.</p></div>
+      <div id="advisor-result" hidden></div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>bAIwor Kitchen</strong> · Bakpao Ops Agent · StepUp Hackathon 2026</p>
+      <p>State is in-memory for repeatable judging. Reset restores the specification’s initial inventory.</p>
+    </footer>
+  </main>
+</body>
+</html>

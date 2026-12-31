@@ -1,0 +1,18 @@
+{
+  "name": "bakpao-ops-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bakpao Ops Agent — StepFun Step 5 kitchen decision dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
